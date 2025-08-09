@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>User • RENTBACK</title>
+<style>body{font-family:system-ui;margin:16px}</style>
+</head><body>
+<h1>👤 Пользователь</h1>
+<section style="background:#fff;padding:16px;border-radius:8px">
+  <h3>Баланс: <span id="balance">—</span> баллов</h3>
+  <button onclick="refresh()">Обновить</button>
+</section>
+
+<section style="background:#fff;padding:16px;border-radius:8px;margin-top:16px">
+  <h3>Загрузка аренды</h3>
+  <input id="amount" placeholder="Сумма (₽)"/> 
+  <input id="month" placeholder="YYYY-MM" value="2025-08"/>
+  <input id="file" placeholder="file url" value="mock://file"/>
+  <button onclick="upload()">Загрузить</button>
+  <p id="u-msg" style="color:#0a7"></p>
+</section>
+
+<section style="background:#fff;padding:16px;border-radius:8px;margin-top:16px">
+  <h3>Потратить баллы</h3>
+  <select id="partner"></select>
+  <input id="redeem" placeholder="Сумма списания"/>
+  <button onclick="createCode()">Сгенерировать код</button>
+  <p id="code" style="font-size:20px;font-weight:700"></p>
+</section>
+
+<script>
+async function refresh(){
+  const b = await fetch('/api/balance').then(r=>r.json());
+  document.getElementById('balance').textContent = b.balance;
+  const ps = await fetch('/api/partners').then(r=>r.json());
+  const sel = document.getElementById('partner'); sel.innerHTML='';
+  ps.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name+' — '+p.city; sel.appendChild(o); });
+}
+async function upload(){
+  const amount = parseInt(document.getElementById('amount').value||'0',10);
+  const rent_month = document.getElementById('month').value;
+  const file_url = document.getElementById('file').value;
+  const r = await fetch('/api/rentals',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({amount, rent_month, file_url})});
+  const d = await r.json();
+  document.getElementById('u-msg').textContent = d.ok ? 'Отправлено на модерацию' : (d.error||'Ошибка');
+}
+async function createCode(){
+  const partner_id = document.getElementById('partner').value;
+  const amount = parseInt(document.getElementById('redeem').value||'0',10);
+  const r = await fetch('/api/redemptions',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({partner_id, amount})});
+  const d = await r.json();
+  document.getElementById('code').textContent = d.code ? ('Код: '+d.code) : (d.error||'Ошибка');
+}
+refresh();
+</script>
+</body></html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Partner • RENTBACK</title>
+<style>body{font-family:system-ui;margin:16px}</style>
+</head><body>
+<h1>🤝 Партнёр</h1>
+<section style="background:#fff;padding:16px;border-radius:8px">
+  <h3>Подтвердить код</h3>
+  <input id="code" placeholder="XXXX-XXXX"/>
+  <button onclick="confirmCode()">Подтвердить</button>
+  <p id="msg"></p>
+</section>
+<script>
+async function confirmCode(){
+  const code = document.getElementById('code').value;
+  const r = await fetch('/api/partners/confirm',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({code})});
+  const d = await r.json();
+  document.getElementById('msg').textContent = d.ok ? 'Списание подтверждено' : (d.error||'Ошибка');
+}
+</script>
+</body></html>

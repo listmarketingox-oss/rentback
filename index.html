@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RENTBACK Demo</title>
+<style>body{font-family:system-ui;margin:0;background:#f6f7f9}a{color:#0a7}</style>
+</head><body>
+<div style="display:flex;min-height:100vh">
+  <aside style="width:240px;background:#111;color:#fff;padding:16px">
+    <h2>RENTBACK</h2>
+    <nav style="display:grid;gap:8px">
+      <a href="/" style="color:#fff">🏠 Главная</a>
+      <a href="/user" style="color:#fff">👤 User</a>
+      <a href="/partner" style="color:#fff">🤝 Partner</a>
+      <a href="/admin" style="color:#fff">🛡️ Admin</a>
+    </nav>
+  </aside>
+  <main style="flex:1;padding:24px">
+    <h1>Рабочая модель RENTBACK</h1>
+    <p>Это автономная демо-сборка: API + UI, без внешней БД. Данные хранятся в <code>data/db.json</code>.</p>
+    <ul>
+      <li><a href="/user">Пользователь</a>: загрузка аренды → начисление баллов → создание кода</li>
+      <li><a href="/partner">Партнёр</a>: подтверждение кода</li>
+      <li><a href="/admin">Админ</a>: модерация аренды</li>
+    </ul>
+  </main>
+</div>
+</body></html>

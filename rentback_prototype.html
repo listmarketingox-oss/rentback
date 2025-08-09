@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RENTBACK — Лоуфай прототип</title>
+<style>
+  :root{
+    --bg:#f6f6f8;
+    --ink:#222;
+    --muted:#777;
+    --line:#e5e5ea;
+    --accent:#111;
+    --card:#fff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Inter,Arial,sans-serif;color:var(--ink)}
+  .phone{
+    max-width:420px;margin:16px auto;padding:14px 12px 24px;border:1px solid var(--line);background:#fff;border-radius:28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+  }
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .app{
+    border:1px dashed #cfcfd6;border-radius:22px;background:var(--bg);overflow:hidden;min-height:720px;
+  }
+  header{
+    display:flex;align-items:center;gap:8px;padding:14px;border-bottom:1px solid var(--line);background:var(--card)
+  }
+  header .title{font-weight:700}
+  header .sub{font-size:12px;color:var(--muted)}
+  .chip{
+    margin-left:auto;font-size:12px;border:1px solid var(--line);padding:6px 8px;border-radius:999px;color:var(--muted);background:#fff
+  }
+  nav{
+    position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#fff
+  }
+  nav button{
+    appearance:none;border:0;background:transparent;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-size:11px;color:var(--muted);cursor:pointer
+  }
+  nav button.active{color:var(--ink);font-weight:600}
+  nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+  main{padding:16px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px
+  }
+  .balance{
+    font-size:28px;font-weight:800;letter-spacing:.2px
+  }
+  .row{display:flex;align-items:center;gap:12px}
+  .row.space{justify-content:space-between}
+  .tag{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff}
+  .btn{
+    display:inline-block;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:12px 14px;border-radius:12px;font-weight:700;cursor:pointer
+  }
+  .btn.full{display:block;width:100%;text-align:center}
+  .btn.ghost{border-style:dashed;color:#333}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:center;gap:12px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:#fff}
+  .item .meta{font-size:12px;color:var(--muted)}
+  .pill{background:#000;color:#fff;border-radius:10px;padding:2px 6px;font-size:10px}
+  .hint{font-size:12px;color:var(--muted)}
+  .kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f0f0f3;border:1px solid var(--line);border-bottom-width:2px;padding:2px 6px;border-radius:6px}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status"><span>09:41</span><span>LTE ◉ 84%</span></div>
+    <div class="app">
+      <header>
+        <div>
+          <div class="title">RENTBACK</div>
+          <div class="sub" id="subtitle">Главная</div>
+        </div>
+        <div class="chip">MVP • Лоуфай</div>
+      </header>
+      <main>
+        <!-- HOME -->
+        <section id="screen-home">
+          <div class="card">
+            <div class="row space">
+              <div>
+                <div class="hint">Баланс</div>
+                <div class="balance"><span id="points">12 400</span> баллов</div>
+              </div>
+              <div class="row">
+                <span class="tag">Статус: <b>Base</b></span>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="grid">
+              <button class="btn" onclick="go('pay')">Оплатить аренду</button>
+              <button class="btn ghost" onclick="go('qr')">Потратить по QR</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row space">
+              <div class="hint">Партнёры рядом</div><span class="hint">См. все</span>
+            </div>
+            <div class="list" id="partnerList">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+          <div class="card">
+            <div class="row space">
+              <div class="hint">Последние операции</div>
+              <button class="tag" onclick="go('wallet')">Кошелёк</button>
+            </div>
+            <div class="list" id="txList">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PAY RENT -->
+        <section id="screen-pay" class="hidden">
+          <div class="card">
+            <div class="hint">Сумма аренды, ₽</div>
+            <input id="rentAmount" type="number" value="65000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:#fff"/>
+            <div class="hint" style="margin-top:8px">Кредитная/дебетовая карта</div>
+            <input id="card" placeholder="**** **** **** 4242" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:#fff"/>
+            <div class="divider"></div>
+            <div class="row space">
+              <div class="hint">Вы получите</div>
+              <div id="earn">+650 баллов</div>
+            </div>
+            <button class="btn full" onclick="submitPayment()">Оплатить и начислить баллы</button>
+            <div class="hint" style="margin-top:8px">Награда: 1% в баллах. <span class="kbd">MVP правило</span></div>
+          </div>
+          <button class="btn ghost" onclick="go('home')">← Назад</button>
+        </section>
+
+        <!-- PARTNERS -->
+        <section id="screen-partners" class="hidden">
+          <div class="card">
+            <div class="hint">Категории</div>
+            <div class="grid">
+              <span class="tag">Рестораны</span>
+              <span class="tag">Такси</span>
+              <span class="tag">Спа</span>
+              <span class="tag">Кофейни</span>
+            </div>
+          </div>
+          <div id="partnersFull" class="list"></div>
+          <button class="btn ghost" onclick="go('home')">← Назад</button>
+        </section>
+
+        <!-- WALLET -->
+        <section id="screen-wallet" class="hidden">
+          <div class="card">
+            <div class="row space">
+              <div>
+                <div class="hint">Баланс</div>
+                <div class="balance"><span id="points2">12 400</span> баллов</div>
+              </div>
+              <div class="tag">История</div>
+            </div>
+            <div class="list" id="txListFull"></div>
+          </div>
+          <button class="btn ghost" onclick="go('home')">← Назад</button>
+        </section>
+
+        <!-- QR SPEND (MOCK) -->
+        <section id="screen-qr" class="hidden">
+          <div class="card">
+            <div class="hint">Сканирование QR (мок)</div>
+            <div class="item">
+              <div>
+                <div style="font-weight:700">КАФЕ «Небо»</div>
+                <div class="meta">Чек: 1 200 ₽ • Предлагают списать 300 баллов</div>
+              </div>
+              <span class="pill">DEMO</span>
+            </div>
+            <div class="divider"></div>
+            <div class="row space">
+              <span class="hint">К списанию</span>
+              <span id="redeemPreview">300 баллов</span>
+            </div>
+            <button class="btn full" onclick="redeem()">Списать баллы</button>
+          </div>
+          <button class="btn ghost" onclick="go('home')">← Назад</button>
+        </section>
+
+        <!-- RECEIPT -->
+        <section id="screen-receipt" class="hidden">
+          <div class="card">
+            <div class="row space">
+              <div>
+                <div class="hint">Операция проведена</div>
+                <div style="font-size:22px;font-weight:800" id="receiptTitle">+650 баллов</div>
+              </div>
+              <span class="pill">MVP</span>
+            </div>
+            <div class="divider"></div>
+            <div id="receiptInfo" class="hint">Подтверждение начисления.</div>
+          </div>
+          <button class="btn ghost" onclick="go('home')">← На главную</button>
+        </section>
+
+      </main>
+      <nav>
+        <button id="tab-home" class="active" onclick="go('home')" aria-label="Главная">
+          <svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V12H9v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10z"/></svg>
+          Главная
+        </button>
+        <button id="tab-pay" onclick="go('pay')" aria-label="Оплата">
+          <svg viewBox="0 0 24 24"><path d="M2 7h20M2 11h20M4 15h6"/></svg>
+          Оплата
+        </button>
+        <button id="tab-partners" onclick="go('partners')" aria-label="Партнёры">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+          Партнёры
+        </button>
+        <button id="tab-wallet" onclick="go('wallet')" aria-label="Кошелёк">
+          <svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM16 12h5"/></svg>
+          Кошелёк
+        </button>
+      </nav>
+    </div>
+  </div>
+
+<script>
+  // Simple state + mock data
+  const screens = {
+    home: document.getElementById('screen-home'),
+    pay: document.getElementById('screen-pay'),
+    partners: document.getElementById('screen-partners'),
+    wallet: document.getElementById('screen-wallet'),
+    qr: document.getElementById('screen-qr'),
+    receipt: document.getElementById('screen-receipt'),
+  };
+  const subtitle = document.getElementById('subtitle');
+  const pointsEl = document.getElementById('points');
+  const pointsEl2 = document.getElementById('points2');
+  let points = 12400;
+
+  const tx = [
+    {type:'earn', title:'Оплата аренды', delta:+650, meta:'1% от 65 000 ₽ • 09.08'},
+    {type:'spend', title:'Списание в кафе «Небо»', delta:-300, meta:'QR • 08.08'},
+    {type:'earn', title:'Бонус за регистрацию', delta:+500, meta:'07.08'},
+  ];
+
+  const partners = [
+    {name:'КАФЕ «Небо»', meta:'-20% или баллы', distance:'0.4 км'},
+    {name:'Такси CityMove', meta:'1 балл = 1 ₽', distance:'—'},
+    {name:'SPA «Сфера»', meta:'-15% будни', distance:'1.2 км'},
+    {name:'Кофейня CAPRA', meta:'каждый 5-й кофе — баллами', distance:'0.8 км'},
+  ];
+
+  function renderHome(){
+    const list = document.getElementById('partnerList');
+    list.innerHTML = partners.slice(0,3).map(p => `
+      <div class="item" onclick="go('partners')">
+        <div>
+          <div style="font-weight:700">${p.name}</div>
+          <div class="meta">${p.meta} ${p.distance!=='—'?'• '+p.distance:''}</div>
+        </div>
+        <span class="pill">Партнёр</span>
+      </div>
+    `).join('');
+
+    const t = document.getElementById('txList');
+    t.innerHTML = tx.slice(0,3).map(toItem).join('');
+  }
+
+  function toItem(row){
+    const sign = row.delta>0 ? '+' : '';
+    return `
+      <div class="item">
+        <div>
+          <div style="font-weight:700">${row.title}</div>
+          <div class="meta">${row.meta}</div>
+        </div>
+        <div style="margin-left:auto;font-weight:700">${sign}${row.delta} баллов</div>
+      </div>
+    `;
+  }
+
+  function renderPartners(){
+    const wrap = document.getElementById('partnersFull');
+    wrap.innerHTML = partners.map(p => `
+      <div class="item">
+        <div>
+          <div style="font-weight:700">${p.name}</div>
+          <div class="meta">${p.meta}</div>
+        </div>
+        <button class="btn" onclick="go('qr')">Потратить</button>
+      </div>
+    `).join('');
+  }
+
+  function renderWallet(){
+    const wrap = document.getElementById('txListFull');
+    wrap.innerHTML = tx.map(toItem).join('');
+    pointsEl.textContent = points.toLocaleString('ru-RU');
+    pointsEl2.textContent = points.toLocaleString('ru-RU');
+  }
+
+  function go(which){
+    Object.entries(screens).forEach(([k, el])=>{
+      el.classList.toggle('hidden', k!==which);
+    });
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    const tab = document.getElementById('tab-'+which);
+    if(tab) tab.classList.add('active');
+    const titles = {
+      home:'Главная',
+      pay:'Оплата аренды',
+      partners:'Партнёры',
+      wallet:'Кошелёк',
+      qr:'QR-оплата',
+      receipt:'Чек',
+    };
+    subtitle.textContent = titles[which] || '';
+    if(which==='home') renderHome();
+    if(which==='partners') renderPartners();
+    if(which==='wallet') renderWallet();
+  }
+
+  function submitPayment(){
+    const val = parseInt(document.getElementById('rentAmount').value || '0', 10);
+    const earn = Math.round(val*0.01);
+    points += earn;
+    tx.unshift({type:'earn', title:'Оплата аренды', delta:earn, meta:`1% от ${val.toLocaleString('ru-RU')} ₽ • сейчас`});
+    document.getElementById('earn').textContent = `+${earn} баллов`;
+    document.getElementById('receiptTitle').textContent = `+${earn} баллов`;
+    document.getElementById('receiptInfo').textContent = `Начислено за оплату аренды ${val.toLocaleString('ru-RU')} ₽. Правило: 1% в баллах (MVP).`;
+    go('receipt');
+  }
+
+  function redeem(){
+    const toRedeem = 300;
+    points -= toRedeem;
+    tx.unshift({type:'spend', title:'Списание в кафе «Небо»', delta:-toRedeem, meta:'QR • сейчас'});
+    document.getElementById('receiptTitle').textContent = `-300 баллов`;
+    document.getElementById('receiptInfo').textContent = 'Списано в кафе «Небо» по QR. Чек 1 200 ₽.';
+    go('receipt');
+  }
+
+  // live earn preview
+  document.addEventListener('input', (e)=>{
+    if(e.target && e.target.id==='rentAmount'){
+      const v = parseInt(e.target.value||'0',10);
+      const earn = Math.round(v*0.01);
+      document.getElementById('earn').textContent = `+${earn} баллов`;
+    }
+  });
+
+  // init
+  go('home');
+</script>
+</body>
+</html>
